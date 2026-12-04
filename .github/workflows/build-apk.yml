@@ -1,0 +1,51 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Optional: keep the Google token out of the repository by storing it as secrets instead.
+      - name: Inject Google files from secrets (if set)
+        env:
+          TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
+          CLIENT_JSON: ${{ secrets.GOOGLE_CLIENT_JSON }}
+        run: |
+          if [ -n "$TOKEN_JSON" ]; then printf '%s' "$TOKEN_JSON" > assets/google_token.json; fi
+          if [ -n "$CLIENT_JSON" ]; then printf '%s' "$CLIENT_JSON" > assets/google_client.json; fi
+
+      - name: Create android project if missing
+        run: |
+          if [ ! -d android ]; then flutter create --platforms=android --org com.gangutech --project-name gts_billing .; fi
+          python3 tools/patch_android.py
+
+      - name: Show manifest permissions
+        run: grep -n "uses-permission\|uses-feature\|scheme=" android/app/src/main/AndroidManifest.xml
+
+      - run: flutter pub get
+
+      - name: Analyze (does not stop the build)
+        run: flutter analyze || true
+
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTS-Billing-apk
+          path: build/app/outputs/flutter-apk/app-release.apk

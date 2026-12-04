@@ -1,0 +1,51 @@
+name: gts_billing
+description: Gangu Tech Solutions - Billing (Android)
+publish_to: 'none'
+version: 2.0.0+2
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  sqflite: ^2.3.3
+  path: ^1.9.0
+  path_provider: ^2.1.3
+
+  pdf: ^3.10.8
+  printing: ^5.12.0
+
+  mobile_scanner: ^5.1.1
+  permission_handler: ^11.3.1
+
+  http: ^1.2.0
+  url_launcher: ^6.3.0
+  file_picker: ^8.0.0
+  image_picker: ^1.1.0
+  open_filex: ^4.5.0
+  cryptography: ^2.7.0
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/google_client.json
+    - assets/google_token.json
+    - assets/hsn_master.tsv
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
